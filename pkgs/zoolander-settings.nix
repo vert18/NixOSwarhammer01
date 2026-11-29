@@ -2,6 +2,7 @@
 , stdenv
 , pkg-config
 , autoPatchelfHook
+, makeWrapper
 , lld
 , otr
 , gnutar
@@ -10,6 +11,7 @@
 , fontconfig
 , libxkbcommon
 , wayland
+, inter
 }:
 
 stdenv.mkDerivation rec {
@@ -35,7 +37,7 @@ stdenv.mkDerivation rec {
 
   sourceRoot = ".";
 
-  nativeBuildInputs = [ pkg-config autoPatchelfHook lld otr gnutar xz gzip ];
+  nativeBuildInputs = [ pkg-config autoPatchelfHook makeWrapper lld otr gnutar xz gzip ];
   buildInputs = [
     stdenv.cc.cc.lib
     fontconfig
@@ -49,6 +51,16 @@ stdenv.mkDerivation rec {
         mv "$d"-* "$d"
       fi
     done
+  '';
+
+  patchPhase = ''
+    runHook prePatch
+
+    substituteInPlace otter-render/otr/font/family.otr \
+      --replace-quiet "/usr/share/fonts/otter-shell/" "$out/share/zoolander-settings/fonts/" \
+      --replace-quiet "/usr/share/fonts/truetype/inter-vf/InterVariable.ttf" "$out/share/zoolander-settings/fonts/DejaVuSans.ttf"
+
+    runHook postPatch
   '';
 
   buildPhase = ''
@@ -69,11 +81,16 @@ stdenv.mkDerivation rec {
   installPhase = ''
     runHook preInstall
 
-    mkdir -p "$out/bin" "$out/share/icons"
+    mkdir -p "$out/bin" "$out/share/icons" "$out/share/zoolander-settings"
     cp zoolander-settings "$out/bin/"
     cp -r ../data/applications "$out/share/"
     cp -r ../data/icons/hicolor "$out/share/icons/"
+    cp -r ../../otter-render/fonts "$out/share/zoolander-settings/"
 
+    wrapProgram "$out/bin/zoolander-settings" \
+      --chdir "$out/share/zoolander-settings" \
+      --set FONTCONFIG_FILE /etc/fonts/fonts.conf
+    
     runHook postInstall
   '';
   
