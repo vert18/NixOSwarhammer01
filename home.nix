@@ -236,6 +236,9 @@ in
     (pkgs.callPackage ./pkgs/zoolander.nix {
       otr = pkgs.callPackage ./pkgs/otr.nix { };
     })
+    (pkgs.callPackage ./pkgs/zoolander-settings.nix {
+      otr = pkgs.callPackage ./pkgs/otr.nix { };
+    }) 
   ];
 
   programs.mpv = {
