@@ -227,7 +227,7 @@ in
     # Core CLI Audio Streamers
     #mpv
     #yt-dlp
-    deno
+    pkgs-unstable.deno
     yewtube
 
     # Desktop Privacy YouTube Client
