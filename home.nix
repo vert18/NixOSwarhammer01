@@ -187,6 +187,7 @@ in
     fastfetch # Clean modern system specification fetch layout
     wl-clipboard # Native wayland clipboard copy/paste utilities
     libnotify # Wayland background system notification daemon
+    nix-search-tv
 
     # File Managers & Desktop Management Tools
     doublecmd # Double Commander file manager (with Kitty/VSCodium integrations)
