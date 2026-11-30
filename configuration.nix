@@ -12,6 +12,15 @@
   ...
 }:
 
+let
+  otrPkg = pkgs.callPackage ./pkgs/otr.nix { };
+  zoolanderPkg = pkgs.callPackage ./pkgs/zoolander.nix { otr = otrPkg; };
+  otterGreeter = pkgs.callPackage ./pkgs/otter-greeter.nix {
+    otr = otrPkg;
+    zoolander = zoolanderPkg;
+  };
+in
+
 {
   # MERGED IMPORTS BLOCK: Combined hardware scan and Umbriel compositor module
   imports = [
@@ -316,27 +325,132 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
           wrapProgram $out/bin/appimage-run --unset QT_PLUGIN_PATH
         '';
       });
+  };  
+  
+  # Dedicated system user and state directories for otter-greeter
+  users.users.otter-greeter = {
+    isSystemUser = true;
+    group = "otter-greeter";
+    home = "/var/lib/otter-greeter";
+    createHome = true;
+    shell = pkgs.shadow;
+  };
+  users.groups.otter-greeter = { };
+
+  systemd.tmpfiles.rules = [
+    "d /var/lib/otter-greeter 0750 otter-greeter otter-greeter -"
+    "d /var/lib/otter-greeter/.config 0750 otter-greeter otter-greeter -"
+    "C /var/lib/otter-greeter/.config/otter-shell 0750 otter-greeter otter-greeter - ${otterGreeter}/share/otter-greeter/skel/otter-shell"
+    "d /var/lib/otter-greeter/sessions 0755 otter-greeter otter-greeter -"
+    "C+ /var/lib/otter-greeter/sessions/hyprland.desktop 0644 root root - ${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop"
+    "C+ /var/lib/otter-greeter/sessions/umbriel.desktop 0644 root root - ${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop"
+    "C+ /var/lib/otter-greeter/sessions/zoolander.desktop 0644 root root - ${zoolanderPkg}/share/wayland-sessions/zoolander.desktop"
+    "d /run/otter-greeter 0755 root root -"
+  ];
+
+  # PAM profiles required by otter-greeterd
+  security.pam.services = {
+    otter-greeter = {
+      startSession = true;
+      enableGnomeKeyring = true;
+    };
+    otter-greeter-greeter = {
+      allowNullPassword = true;
+      startSession = true;
+    };
+    otter-greeter-autologin = {
+      allowNullPassword = true;
+      startSession = true;
+    };
+    otter-greeter-fingerprint = {
+      startSession = true;
+    };
   };
 
-  # Enable greetd display manager with the Noctalia Greeter frontend
-  #services.greetd = {
-  #  enable = true;
-  #  settings = {
-  #    default_session = {
-  #      command = "${pkgs.noctalia-greeter}/bin/noctalia-greeter-session";
-  #      #command = "${pkgs.dbus}/bin/dbus-run-session umbriel";
-  #      user = "greeter";
-  #    };
-  #  };
-  #};
+  # Greeter compositor & daemon configuration
+  environment.etc."otter-shell/bg.png".source = ./assets/limine-wallpaper.png;
 
-  #services.displayManager.noctalia-greeter = {
-  #    enable = true;
-  #    settings = {
-  #        cursor.size = 24;
-  #    };
-  #};
+  environment.etc."otter-shell/otter-greeter-zoolander.lua".text = ''
+    zl.output_rule({
+        output = "DP-1",
+        width = 3840,
+        height = 2160,
+        refresh = 144,
+        x = 0,
+        y = 0,
+        scale = 1.5,
+        hdr = "off",
+    })
+    zl.set_pointer({ follow_mouse = 0 })
+    zl.set_xwayland({ enabled = false })
+    zl.set_ssd(false)
+    zl.set_window_style({
+        border_size = 0,
+        gaps_in = 0,
+        gaps_out = 0,
+        rounding = 0,
+        shadow = { enabled = false },
+    })
+    zl.set_blur({ enabled = false })
+    zl.set_animations_enabled(false)
 
+    zl.on("startup", function()
+        zl.exec_command("${otterGreeter}/bin/otter-greeter-ui &")
+    end)
+  '';
+
+  environment.etc."otter-shell/otter-greeter.conf".text = ''
+    greeter_user = "otter-greeter"
+    vt = 7
+    greeter_command = "${zoolanderPkg}/bin/zoolander --config=/etc/otter-shell/otter-greeter-zoolander.lua"
+    greeter_pam_service = "otter-greeter-greeter"
+    pam_service = "otter-greeter"
+    autologin_pam_service = "otter-greeter-autologin"
+    wayland_sessions = "/var/lib/otter-greeter/sessions"
+    default_session = "umbriel"
+    session_shell = ""
+    session_log = ".local/state/otter-greeter/session.log"
+    enable_accountsservice = false
+    enable_power_controls = true
+    background_path = "/etc/otter-shell/bg.png"
+    background_blur = true
+    autologin_enabled = false
+    enable_fingerprint = false
+  '';
+
+  # Display manager systemd unit
+  systemd.services.otter-greeter = {
+    description = "Otter Wayland Display Manager";
+    after = [ "systemd-logind.service" "systemd-user-sessions.service" "getty@tty7.service" ];
+    conflicts = [ "getty@tty7.service" ];
+    wantedBy = [ "graphical.target" ];
+    aliases = [ "display-manager.service" ];
+    path = [ "/run/current-system/sw" ];
+  environment = {
+    VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+    VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+    XCURSOR_PATH = "/run/current-system/sw/share/icons";
+    XCURSOR_THEME = "breeze_cursors";
+    XCURSOR_SIZE = "24";
+  };
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${otterGreeter}/bin/otter-greeterd";
+      StandardInput = "tty";
+      StandardOutput = "journal";
+      StandardError = "journal";
+      TTYPath = "/dev/tty7";
+      TTYReset = true;
+      TTYVHangup = true;
+      IgnoreSIGPIPE = false;
+      SendSIGHUP = true;
+      TimeoutStopSec = "30s";
+      KeyringMode = "shared";
+      Restart = "always";
+      RestartSec = 1;
+    };
+  };
+ 
   environment.etc."tuigreet-sessions/hyprland.desktop".source =
     "${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop";
   environment.etc."tuigreet-sessions/umbriel.desktop".source =
@@ -344,21 +458,26 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   environment.etc."tuigreet-sessions/zoolander.desktop".source =
     "${pkgs.callPackage ./pkgs/zoolander.nix { otr = pkgs.callPackage ./pkgs/otr.nix { }; }}/share/wayland-sessions/zoolander.desktop";
 
-  services.greetd = {
-    enable = true;
-    settings = {
-      default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --sessions /etc/tuigreet-sessions --cmd umbriel";
-        user = "greeter";
-       };
-     };
-   };
-  
-   services.displayManager.sessionPackages = [
-     (pkgs.callPackage ./pkgs/zoolander.nix {
-        otr = pkgs.callPackage ./pkgs/otr.nix { };
-     })
-   ];
+  services.displayManager.sessionPackages = [
+    zoolanderPkg
+  ];
+
+  # if otter-greeter fails.. uncommet to '';
+  #services.greetd = {
+  #  enable = true;
+  #  settings = {
+  #    default_session = {
+  #      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --sessions /etc/tuigreet-sessions --cmd umbriel";
+  #      user = "greeter";
+  #     };
+  #   };
+  # };
+  #
+  # services.displayManager.sessionPackages = [
+  #   (pkgs.callPackage ./pkgs/zoolander.nix {
+  #      otr = pkgs.callPackage ./pkgs/otr.nix { };
+  #   })
+  # ];
 
   # Replicates your exact TTY workflow automatically after you log in
   #environment.etc."greetd/environments".text = ''
