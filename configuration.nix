@@ -434,7 +434,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     autologin_pam_service = "otter-greeter-autologin"
     wayland_sessions = "/var/lib/otter-greeter/sessions"
     default_session = "umbriel"
-    session_shell = ""
+    session_shell = "/run/current-system/sw/bin/bash -l"
     session_log = ".local/state/otter-greeter/session.log"
     enable_accountsservice = false
     enable_power_controls = true
@@ -488,6 +488,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     mode = "0755";
     text = ''
       #!/bin/sh
+      export PATH="/run/current-system/sw/bin:$PATH"
       mkdir -p "$HOME/.local/state"
       export PATH="${zoolanderPkg}/libexec:$PATH"
       export XCURSOR_PATH="/run/current-system/sw/share/icons"
