@@ -1,2 +1,2 @@
-ZL_AMD_VM_TEST = true
+ZL_AMD_VM_TEST = false
 require("init")
