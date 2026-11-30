@@ -345,14 +345,30 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
 
   systemd.tmpfiles.rules = [
     "C+ /var/lib/otter-greeter/bg.png 0644 otter-greeter otter-greeter - ${./assets/limine-wallpaper.png}"
-    "f+ /var/lib/otter-greeter/.config/otter-shell/theme.conf 0644 otter-greeter otter-greeter - colors_path = \"generated-colors.conf\"\nlayout_path = \"layouts/current.conf\"\nspacing_path = \"spacing/standard.conf\"\nfont_family = \"Inter\"\nfont_size = 14\nicon_theme = \"\"\nbar_islands = false\nopacity = 25\nblur = true\n"  
+    "C+ /var/lib/otter-greeter/.config/otter-shell/theme.conf 0644 otter-greeter otter-greeter - ${pkgs.writeText "theme.conf" ''
+      colors_path = "generated-colors.conf"
+      layout_path = "layouts/current.conf"
+      spacing_path = "spacing/standard.conf"
+      font_family = "Inter"
+      font_size = 14
+      icon_theme = ""
+      bar_islands = false
+      opacity = 25
+      blur = true
+    ''}"    
     "d /var/lib/otter-greeter 0750 otter-greeter otter-greeter -"
     "d /var/lib/otter-greeter/.config 0750 otter-greeter otter-greeter -"
     "C /var/lib/otter-greeter/.config/otter-shell 0750 otter-greeter otter-greeter - ${otterGreeter}/share/otter-greeter/skel/otter-shell"
     "d /var/lib/otter-greeter/sessions 0755 otter-greeter otter-greeter -"
     "C+ /var/lib/otter-greeter/sessions/hyprland.desktop 0644 root root - ${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop"
     "C+ /var/lib/otter-greeter/sessions/umbriel.desktop 0644 root root - ${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop"   
-    "f+ /var/lib/otter-greeter/sessions/zoolander.desktop 0644 root root - [Desktop Entry]\nName=Zoolander\nComment=Wayland compositor\nExec=/etc/otter-shell/start-zoolander\nType=Application\n"
+    "C+ /var/lib/otter-greeter/sessions/zoolander.desktop 0644 root root - ${pkgs.writeText "zoolander.desktop" ''
+      [Desktop Entry]
+      Name=Zoolander
+      Comment=Wayland compositor
+      Exec=/etc/otter-shell/start-zoolander
+      Type=Application
+    ''}"
     "d /run/otter-greeter 0755 root root -"
   ];
 
