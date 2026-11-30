@@ -23,9 +23,33 @@
   nixpkgs.config.allowUnfree = true;
 
   # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 5;
+  #boot.loader.systemd-boot.enable = true;
+  #boot.loader.efi.canTouchEfiVariables = true;
+  #boot.loader.systemd-boot.configurationLimit = 15;
+
+  # Use the Limine EFI boot loader with collapsible generation submenus & 4K wallpaper
+  boot.loader = {
+    efi = {
+      canTouchEfiVariables = true;
+      efiSysMountPoint = "/boot";
+    };
+    timeout = 5;
+
+    limine = {
+      enable = true;
+      maxGenerations = 12;
+      style = {
+        wallpapers = [ ./assets/limine-wallpaper.png ];
+        wallpaperStyle = "stretched"; # Options: "stretched", "centered", "tiled"
+        backdrop = "0b0f17";
+        interface = {
+          resolution = "3840x2160";
+          branding = "Warhammer NixOS";
+          brandingColor = "6"; # 0=black, 1=red, 2=green, 3=yellow, 4=blue, 5=magenta, 6=cyan, 7=white
+        };
+      };
+    };
+  };
 
   nix.settings.auto-optimise-store = true;
 
