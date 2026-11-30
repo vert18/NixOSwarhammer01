@@ -110,7 +110,7 @@ in
   # 2. Tell Home Manager to link to normal, writeable files in your config directory
   xdg.configFile = {
     "umbriel/config.toml".source = ./dotfiles/umbriel/umbriel-config.toml;
-    "umbriel/display-config.toml".source = ./dotfiles/umbriel/af-pro-display-config.toml;
+    "umbriel/display-config.toml".source = ./dotfiles/af-pro-display-config.toml;
     "noctalia/config.toml".source = ./dotfiles/noctalia/noctalia-config.toml;
     "yazi/yazi.toml".source = ./dotfiles/yazi/yazi.toml;
     "hypr/hyprland.lua".source = config.lib.file.mkOutOfStoreSymlink "/home/fearless/nixos-config/dotfiles/hypr/hyprland.lua";
@@ -311,7 +311,7 @@ in
   xdg.configFile."systemd/user/antec-display.service".text = ''
     [Unit]
     Description=Antec Flux Pro Case Screen Temp Tracker
-    After=graphical-session.target
+    After=default.target
 
     [Service]
     Type=simple
@@ -321,7 +321,7 @@ in
     RestartSec=5sec
 
     [Install]
-    WantedBy=graphical-session.target
+    WantedBy=default.target
   '';
 
 # Out-of-store link for the case display config file
@@ -496,6 +496,22 @@ xdg.configFile."af-pro-display/config.toml".source =
     categories = [ "Game" "Utility" ];
   };
 
+  systemd.user.services.af-pro-display = {
+    Unit = {
+      Description = "Antec Flux Pro Case Display Daemon";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${config.home.homeDirectory}/nixos-config/bin/af-pro-display --config ${config.home.homeDirectory}/.config/af-pro-display-config.toml";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   # QUICK BUILD ALIASES
   programs.bash = {
     enable = true;
@@ -506,10 +522,6 @@ xdg.configFile."af-pro-display/config.toml".source =
       lt = "eza --tree --color=always --icons=always --group-directories-first";
       wrye-ooo = ''WINEPREFIX="/home/fearless/.local/share/Steam/steamapps/compatdata/4055286034/pfx" steam-run protontricks-launch --appid 4055286034 "/mnt/mylm/games/oooA93/Mopy/Wrye Bash.exe"'';
       xedit-ooo = ''PROTON_USE_XALIA=0 WINEPREFIX="/home/fearless/.local/share/Steam/steamapps/compatdata/4055286034/pfx" steam-run protontricks-launch --appid 4055286034 "/mnt/mylm/games/oooA93/xEdit-4.1.5s/xTESEdit.exe" -TES4R -D:"Z:\mnt\mylm\games\oooA93\OblivionRemastered\Content\Dev\ObvData\Data" -C:"Z:\mnt\mylm\games\oooA93\xEdit-4.1.5s\cache"'';
-
-
-
-
    };
 
     initExtra = ''

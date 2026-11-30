@@ -14,6 +14,7 @@ zl.output_rule({
     refresh = 144,
     x = 0,
     y = 0,
-    scale = 1.67,
+    scale = 1.5,
+    hdr = "auto",
 })
 
