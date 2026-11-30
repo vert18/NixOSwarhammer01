@@ -18,7 +18,12 @@ let
   otterGreeter = pkgs.callPackage ./pkgs/otter-greeter.nix {
     otr = otrPkg;
     zoolander = zoolanderPkg;
-  };
+   };
+  # Inside `let ... in` at top of configuration.nix:
+  otterSessionShell = pkgs.writeShellScript "otter-session-shell" ''
+    [ -r /etc/profile ] && . /etc/profile
+    exec /run/current-system/sw/bin/bash "$@"
+  '';
 in
 
 {
@@ -434,7 +439,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     autologin_pam_service = "otter-greeter-autologin"
     wayland_sessions = "/var/lib/otter-greeter/sessions"
     default_session = "umbriel"
-    session_shell = "/run/current-system/sw/bin/bash -l"
+    session_shell = "${otterSessionShell}"    
     session_log = ".local/state/otter-greeter/session.log"
     enable_accountsservice = false
     enable_power_controls = true
@@ -487,16 +492,15 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   environment.etc."otter-shell/start-zoolander" = {
     mode = "0755";
     text = ''
-      #!/bin/sh
-      export PATH="/run/current-system/sw/bin:$PATH"
-      mkdir -p "$HOME/.local/state"
-      export PATH="${zoolanderPkg}/libexec:$PATH"
-      export XCURSOR_PATH="/run/current-system/sw/share/icons"
-      export XCURSOR_THEME="breeze_cursors"
-      export XCURSOR_SIZE="24"
-      export VK_DRIVER_FILES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
-      export VK_ICD_FILENAMES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
-      exec dbus-run-session "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
+    #!/bin/sh
+    export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin:${zoolanderPkg}/libexec:$PATH"
+    ${pkgs.coreutils}/bin/mkdir -p "$HOME/.local/state"
+    export XCURSOR_PATH="/run/current-system/sw/share/icons"
+    export XCURSOR_THEME="breeze_cursors"
+    export XCURSOR_SIZE="24"
+    export VK_DRIVER_FILES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
+    export VK_ICD_FILENAMES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
+    exec ${pkgs.dbus}/bin/dbus-run-session "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
     '';
   };
 
