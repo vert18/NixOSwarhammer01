@@ -101,11 +101,12 @@
   # programs.noctalia.systemd.enable = true;
 
   # Enable Hyprland Natively
+
   programs.hyprland = {
     enable = true;
     withUWSM = false;
     xwayland.enable = true;
-  };
+   };
 
   # Make absolutely sure default unit stays on text mode for now
   #systemd.defaultUnit = lib.mkForce "multi-user.target";
@@ -312,16 +313,23 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   #    };
   #};
 
+  environment.etc."tuigreet-sessions/hyprland.desktop".source =
+    "${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop";
+  environment.etc."tuigreet-sessions/umbriel.desktop".source =
+    "${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop";
+  environment.etc."tuigreet-sessions/zoolander.desktop".source =
+    "${pkgs.callPackage ./pkgs/zoolander.nix { otr = pkgs.callPackage ./pkgs/otr.nix { }; }}/share/wayland-sessions/zoolander.desktop";
+
   services.greetd = {
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd umbriel";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --sessions /etc/tuigreet-sessions --cmd umbriel";
         user = "greeter";
-      };
-    };
-  };
-
+       };
+     };
+   };
+  
    services.displayManager.sessionPackages = [
      (pkgs.callPackage ./pkgs/zoolander.nix {
         otr = pkgs.callPackage ./pkgs/otr.nix { };
