@@ -338,6 +338,8 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   users.groups.otter-greeter = { };
 
   systemd.tmpfiles.rules = [
+    "C+ /var/lib/otter-greeter/bg.png 0644 otter-greeter otter-greeter - ${./assets/limine-wallpaper.png}"
+    "f+ /var/lib/otter-greeter/.config/otter-shell/theme.conf 0644 otter-greeter otter-greeter - colors_path = \"generated-colors.conf\"\nlayout_path = \"layouts/current.conf\"\nspacing_path = \"spacing/standard.conf\"\nfont_family = \"Inter\"\nfont_size = 14\nicon_theme = \"\"\nbar_islands = false\nopacity = 25\nblur = true\n"  
     "d /var/lib/otter-greeter 0750 otter-greeter otter-greeter -"
     "d /var/lib/otter-greeter/.config 0750 otter-greeter otter-greeter -"
     "C /var/lib/otter-greeter/.config/otter-shell 0750 otter-greeter otter-greeter - ${otterGreeter}/share/otter-greeter/skel/otter-shell"
@@ -368,7 +370,9 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   };
 
   # Greeter compositor & daemon configuration
+  # Greeter compositor & daemon configuration
   environment.etc."otter-shell/bg.png".source = ./assets/limine-wallpaper.png;
+  environment.etc."xdg/otter-shell/otter-greeter.conf".source = "/etc/otter-shell/otter-greeter.conf";
 
   environment.etc."otter-shell/otter-greeter-zoolander.lua".text = ''
     zl.output_rule({
@@ -412,8 +416,8 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     session_log = ".local/state/otter-greeter/session.log"
     enable_accountsservice = false
     enable_power_controls = true
-    background_path = "/etc/otter-shell/bg.png"
-    background_blur = true
+    background_path = "/var/lib/otter-greeter/bg.png"
+    background_blur = false
     autologin_enabled = false
     enable_fingerprint = false
   '';

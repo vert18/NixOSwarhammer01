@@ -14,7 +14,6 @@
 , wayland
 , pam
 , libwebp
-, libjpeg
 }:
 
 stdenv.mkDerivation rec {
@@ -48,7 +47,6 @@ stdenv.mkDerivation rec {
     wayland
     pam
     libwebp
-    libjpeg
   ];
 
   postUnpack = ''
