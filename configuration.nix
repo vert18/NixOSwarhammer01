@@ -57,8 +57,8 @@ in
           brandingColor = "6"; # 0=black, 1=red, 2=green, 3=yellow, 4=blue, 5=magenta, 6=cyan, 7=white
         };
         graphicalTerminal = {
-          margin = 400;         # Pushes the menu box inward toward the center on 3840x2160
-          marginGradient = 20;
+          margin = 480;         # Pushes the menu box inward toward the center on 3840x2160
+          marginGradient = 0;
           font.scale = "2x2";  # Optional subtle fade around the box border (0 for sharp edge)
         };
       };
