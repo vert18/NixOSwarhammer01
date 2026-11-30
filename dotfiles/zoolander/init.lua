@@ -4,7 +4,7 @@
 local split = require("split_workspaces")
 require("monitors")
 
-zl.set_layout("scrolling", 0.6, 1)
+zl.set_layout("dwindle", 0.6, 1)
 zl.set_dwindle({
     preserve_split = false,
     smart_split = false,

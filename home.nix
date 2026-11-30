@@ -308,21 +308,37 @@ in
   home.file."Storage".source = config.lib.file.mkOutOfStoreSymlink "/mnt/mylm";
 
   # FORCES SYSTEMD TO GENERATE AND ENABLE THE ANTEC DISPLAY SERVICE DIRECTLY
-  xdg.configFile."systemd/user/antec-display.service".text = ''
-    [Unit]
-    Description=Antec Flux Pro Case Screen Temp Tracker
-    After=default.target
+  # xdg.configFile."systemd/user/antec-display.service".text = ''
+  #  [Unit]
+  #  Description=Antec Flux Pro Case Screen Temp Tracker
+  #  After=default.target
+  #
+  #  [Service]
+  #  Type=simple
+  #  Environment=LD_LIBRARY_PATH=/run/opengl-driver/lib
+  #  ExecStart=${pkgs.callPackage ./pkgs/af-pro-display.nix {}}/bin/af-pro-display
+  #  Restart=always
+  #  RestartSec=5sec
+  #
+  #  [Install]
+  #  WantedBy=default.target
+  #'';
 
-    [Service]
-    Type=simple
-    Environment=LD_LIBRARY_PATH=/run/opengl-driver/lib
-    ExecStart=/home/fearless/nixos-config/bin/af-pro-display
-    Restart=always
-    RestartSec=5sec
-
-    [Install]
-    WantedBy=default.target
-  '';
+  systemd.user.services.antec-display = {
+    Unit = {
+      Description = "Antec Flux Pro Case Screen Temp Tracker";
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${pkgs.callPackage ./pkgs/af-pro-display.nix {}}/bin/af-pro-display";
+      Restart = "always";
+      RestartSec = "5s";
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
+  };
 
 # Out-of-store link for the case display config file
 xdg.configFile."af-pro-display/config.toml".source =
@@ -503,7 +519,8 @@ xdg.configFile."af-pro-display/config.toml".source =
       After = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${config.home.homeDirectory}/nixos-config/bin/af-pro-display --config ${config.home.homeDirectory}/.config/af-pro-display-config.toml";
+      Environment = [ "LD_LIBRARY_PATH=/run/opengl-driver/lib" ];
+      ExecStart = "${pkgs.steam-run}/bin/steam-run ${config.home.homeDirectory}/nixos-config/bin/af-pro-display --config ${config.home.homeDirectory}/.config/af-pro-display/config.toml";
       Restart = "on-failure";
       RestartSec = 3;
     };
@@ -511,7 +528,7 @@ xdg.configFile."af-pro-display/config.toml".source =
       WantedBy = [ "graphical-session.target" ];
     };
   };
-
+  
   # QUICK BUILD ALIASES
   programs.bash = {
     enable = true;
