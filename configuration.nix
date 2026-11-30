@@ -351,8 +351,8 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     "C /var/lib/otter-greeter/.config/otter-shell 0750 otter-greeter otter-greeter - ${otterGreeter}/share/otter-greeter/skel/otter-shell"
     "d /var/lib/otter-greeter/sessions 0755 otter-greeter otter-greeter -"
     "C+ /var/lib/otter-greeter/sessions/hyprland.desktop 0644 root root - ${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop"
-    "C+ /var/lib/otter-greeter/sessions/umbriel.desktop 0644 root root - ${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop"
-    "C+ /var/lib/otter-greeter/sessions/zoolander.desktop 0644 root root - ${zoolanderPkg}/share/wayland-sessions/zoolander.desktop"
+    "C+ /var/lib/otter-greeter/sessions/umbriel.desktop 0644 root root - ${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop"   
+    "f+ /var/lib/otter-greeter/sessions/zoolander.desktop 0644 root root - [Desktop Entry]\nName=Zoolander\nComment=Wayland compositor\nExec=/etc/otter-shell/start-zoolander\nType=Application\n"
     "d /run/otter-greeter 0755 root root -"
   ];
 
@@ -467,6 +467,21 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     "${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop";
   environment.etc."tuigreet-sessions/zoolander.desktop".source =
     "${pkgs.callPackage ./pkgs/zoolander.nix { otr = pkgs.callPackage ./pkgs/otr.nix { }; }}/share/wayland-sessions/zoolander.desktop";
+
+  environment.etc."otter-shell/start-zoolander" = {
+    mode = "0755";
+    text = ''
+      #!/bin/sh
+      mkdir -p "$HOME/.local/state"
+      export PATH="${zoolanderPkg}/libexec:$PATH"
+      export XCURSOR_PATH="/run/current-system/sw/share/icons"
+      export XCURSOR_THEME="breeze_cursors"
+      export XCURSOR_SIZE="24"
+      export VK_DRIVER_FILES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
+      export VK_ICD_FILENAMES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
+      exec dbus-run-session "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
+    '';
+  };
 
   services.displayManager.sessionPackages = [
     zoolanderPkg
