@@ -59,7 +59,7 @@ in
         graphicalTerminal = {
           margin = 400;         # Pushes the menu box inward toward the center on 3840x2160
           marginGradient = 0;
-          background = "00000000";
+          background = "50000000";
           font.scale = "2x2";  # Optional subtle fade around the box border (0 for sharp edge)
         };
       };
