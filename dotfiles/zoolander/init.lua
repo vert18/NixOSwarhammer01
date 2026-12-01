@@ -17,7 +17,7 @@ zl.set_pointer({ left_handed = false, accel_profile = "flat", follow_mouse = 2 }
 zl.set_presentation({
     allow_tearing = true,
     immediate_fullscreen = true,
-    vrr = 0,
+    vrr = 2,
     direct_scanout = false,
     hdr = "off",
     sdr_brightness = 1.4,
