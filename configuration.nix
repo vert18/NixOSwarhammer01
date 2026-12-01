@@ -495,7 +495,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     mode = "0755";
     text = ''
       #!/bin/sh
-      export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin:${zoolanderPkg}/libexec:$PATH"
+      export PATH="/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:${zoolanderPkg}/libexec:$PATH"
       export LD_LIBRARY_PATH="${pkgs.vulkan-loader}/lib:/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       ${pkgs.coreutils}/bin/mkdir -p "$HOME/.local/state"
       export XCURSOR_PATH="/run/current-system/sw/share/icons"
