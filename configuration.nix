@@ -22,6 +22,8 @@ let
   # Inside `let ... in` at top of configuration.nix:
   otterSessionShell = pkgs.writeShellScript "otter-session-shell" ''
     [ -r /etc/profile ] && . /etc/profile
+    [ -r "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" ] && . "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"
+    export PATH="/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:$PATH"
     exec /run/current-system/sw/bin/bash "$@"
   '';
 in
@@ -492,18 +494,20 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   environment.etc."otter-shell/start-zoolander" = {
     mode = "0755";
     text = ''
-    #!/bin/sh
-    export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin:${zoolanderPkg}/libexec:$PATH"
-    ${pkgs.coreutils}/bin/mkdir -p "$HOME/.local/state"
-    export XCURSOR_PATH="/run/current-system/sw/share/icons"
-    export XCURSOR_THEME="breeze_cursors"
-    export XCURSOR_SIZE="24"
-    export VK_DRIVER_FILES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
-    export VK_ICD_FILENAMES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
-    exec ${pkgs.dbus}/bin/dbus-run-session "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
+      #!/bin/sh
+      export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin:${zoolanderPkg}/libexec:$PATH"
+      export LD_LIBRARY_PATH="${pkgs.vulkan-loader}/lib:/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      ${pkgs.coreutils}/bin/mkdir -p "$HOME/.local/state"
+      export XCURSOR_PATH="/run/current-system/sw/share/icons"
+      export XCURSOR_THEME="breeze_cursors"
+      export XCURSOR_SIZE="24"
+      export VK_DRIVER_FILES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
+      export VK_ICD_FILENAMES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
+      export __EGL_VENDOR_LIBRARY_FILENAMES="/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json"
+      exec ${pkgs.dbus}/bin/dbus-run-session "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
     '';
   };
-
+  
   services.displayManager.sessionPackages = [
     zoolanderPkg
   ];
