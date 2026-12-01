@@ -9,6 +9,7 @@
   lib,
   pkgs,
   inputs,
+  pkgs-unstable,
   ...
 }:
 
@@ -95,7 +96,7 @@ in
   };
 
   # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages;
+  boot.kernelPackages = pkgs-unstable.linuxPackages_latest;
 
   # CRUCIAL NVIDIA DRM BOOT FLAGS... fixed waitpid / child process crashes
   boot.kernelParams = [

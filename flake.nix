@@ -46,7 +46,7 @@
     in
     {
     nixosConfigurations.warhammer = nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit inputs; };
+      specialArgs = { inherit inputs pkgs-unstable; };
       modules = [
         # IMPORT THE DISKO MODULE AND YOUR DISKO TARGET FILE HERE
         disko.nixosModules.disko
