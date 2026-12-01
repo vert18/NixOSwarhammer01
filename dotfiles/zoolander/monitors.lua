@@ -15,6 +15,6 @@ zl.output_rule({
     x = 0,
     y = 0,
     scale = 1.5,
-    hdr = "auto",
+    hdr = "off",
 })
 
