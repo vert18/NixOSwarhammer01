@@ -451,22 +451,30 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     autologin_enabled = false
     enable_fingerprint = false
   '';
-
+ 
   # Display manager systemd unit
   systemd.services.otter-greeter = {
     description = "Otter Wayland Display Manager";
-    after = [ "systemd-logind.service" "systemd-user-sessions.service" "getty@tty7.service" ];
+    after = [ "systemd-logind.service" "systemd-user-sessions.service" "getty@tty7.service" "systemd-udev-settle.service" "nvidia-persistenced.service" ];
+    wants = [ "systemd-udev-settle.service" ];
     conflicts = [ "getty@tty7.service" ];
     wantedBy = [ "graphical.target" ];
     aliases = [ "display-manager.service" ];
-    path = [ "/run/current-system/sw" ];
-  environment = {
-    VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
-    VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
-    XCURSOR_PATH = "/run/current-system/sw/share/icons";
-    XCURSOR_THEME = "breeze_cursors";
-    XCURSOR_SIZE = "24";
-  };
+    path = [ "/run/current-system/sw" pkgs.coreutils ];
+    preStart = ''
+      for i in $(seq 1 50); do
+        [ -e /dev/dri/card1 ] || [ -e /dev/dri/card0 ] && break
+        sleep 0.1
+      done
+    '';
+    environment = {
+      VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+      VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+      XCURSOR_PATH = "/run/current-system/sw/share/icons";
+      XCURSOR_THEME = "breeze_cursors";
+      XCURSOR_SIZE = "24";
+    };
+
     serviceConfig = {
       Type = "simple";
       ExecStart = "${otterGreeter}/bin/otter-greeterd";
