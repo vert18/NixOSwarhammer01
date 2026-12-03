@@ -460,21 +460,25 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     conflicts = [ "getty@tty7.service" ];
     wantedBy = [ "graphical.target" ];
     aliases = [ "display-manager.service" ];
-    path = [ "/run/current-system/sw" pkgs.coreutils ];
+    path = [ "/run/current-system/sw" pkgs.coreutils pkgs.gnugrep ];
     preStart = ''
-      for i in $(seq 1 50); do
-        [ -e /dev/dri/card1 ] || [ -e /dev/dri/card0 ] && break
+      for i in $(seq 1 100); do
+        if grep -q "^connected$" /sys/class/drm/card*-*/status 2>/dev/null; then
+          sleep 0.2
+          break
+        fi
         sleep 0.1
       done
     '';
     environment = {
+      LD_LIBRARY_PATH = "${pkgs.vulkan-loader}/lib:/run/opengl-driver/lib";
       VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
       VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
       XCURSOR_PATH = "/run/current-system/sw/share/icons";
       XCURSOR_THEME = "breeze_cursors";
       XCURSOR_SIZE = "24";
     };
-
+  
     serviceConfig = {
       Type = "simple";
       ExecStart = "${otterGreeter}/bin/otter-greeterd";
