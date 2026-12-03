@@ -477,7 +477,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     autologin_enabled = false
     enable_fingerprint = false
   '';
- 
+   
   # Display manager systemd unit
   systemd.services.otter-greeter = {
     description = "Otter Wayland Display Manager";
@@ -539,13 +539,11 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
       export XCURSOR_PATH="/run/current-system/sw/share/icons"
       export XCURSOR_THEME="breeze_cursors"
       export XCURSOR_SIZE="24"
-      export VK_DRIVER_FILES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
-      export VK_ICD_FILENAMES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
-      export __EGL_VENDOR_LIBRARY_FILENAMES="/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json"
       ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd --all 2>/dev/null || true
       exec env GBM_BACKEND="nvidia-drm" GBM_BACKENDS_PATH="/run/opengl-driver/lib/gbm" "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
     '';
   };
+  
           
   services.displayManager.sessionPackages = [
     zoolanderPkg
