@@ -35,8 +35,8 @@ zl.set_window_style({
     inactive_border_angle = 0,
     rounding = 20,
     rounding_power = 4,
-    active_opacity = 0.98,
-    inactive_opacity = 0.95,
+    active_opacity = 1,
+    inactive_opacity = 1,
     fullscreen_opacity = 1.0,
     shadow = {
         enabled = false,
