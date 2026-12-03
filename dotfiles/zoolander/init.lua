@@ -15,7 +15,7 @@ zl.set_dwindle({
 zl.set_keyboard({ repeat_rate = 50, repeat_delay = 300, numlock = true })
 zl.set_pointer({ left_handed = false, accel_profile = "flat", follow_mouse = 2 })
 zl.set_presentation({
-    allow_tearing = true,
+    allow_tearing = false,
     immediate_fullscreen = true,
     vrr = 2,
     direct_scanout = false,
@@ -100,7 +100,7 @@ end
 zl.add_layer_blur_rule("^(otter-polkit)$", 0.5)
 
 zl.set_blur({
-    enabled = true,
+    enabled = false,
     size = 2,
     passes = 4,
     noise = 0.02,

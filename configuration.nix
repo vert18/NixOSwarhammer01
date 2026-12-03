@@ -15,7 +15,13 @@
 
 let
   otrPkg = pkgs.callPackage ./pkgs/otr.nix { };
-  zoolanderPkg = pkgs.callPackage ./pkgs/zoolander.nix { otr = otrPkg; };
+  zoolanderPkg = (pkgs.callPackage ./pkgs/zoolander.nix { otr = otrPkg; }).overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.patchelf ];
+    postFixup = (old.postFixup or "") + ''
+      OLD_RPATH=$(patchelf --print-rpath "$out/bin/zoolander")
+      patchelf --set-rpath "/run/opengl-driver/lib:${pkgs.vulkan-loader}/lib:$OLD_RPATH" "$out/bin/zoolander"
+    '';
+  });
   otterGreeter = pkgs.callPackage ./pkgs/otter-greeter.nix {
     otr = otrPkg;
     zoolander = zoolanderPkg;
@@ -222,6 +228,15 @@ in
     alsa.support32Bit = true;
     pulse.enable = true;
     wireplumber.enable = true;
+  };
+
+  xdg.portal = {
+    enable = true;
+    wlr.enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.zoolander = {
+      default = [ "gtk" "wlr" ];
+    };
   };
 
   services.pipewire.wireplumber.extraConfig."99-asus-front-panel" = {
@@ -471,7 +486,6 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
       done
     '';
     environment = {
-      LD_LIBRARY_PATH = "${pkgs.vulkan-loader}/lib:/run/opengl-driver/lib";
       VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
       VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
       XCURSOR_PATH = "/run/current-system/sw/share/icons";
@@ -502,25 +516,28 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   environment.etc."tuigreet-sessions/umbriel.desktop".source =
     "${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop";
   environment.etc."tuigreet-sessions/zoolander.desktop".source =
-    "${pkgs.callPackage ./pkgs/zoolander.nix { otr = pkgs.callPackage ./pkgs/otr.nix { }; }}/share/wayland-sessions/zoolander.desktop";
+    "${zoolanderPkg}/share/wayland-sessions/zoolander.desktop";
 
   environment.etc."otter-shell/start-zoolander" = {
     mode = "0755";
     text = ''
       #!/bin/sh
+      unset LD_LIBRARY_PATH
       export PATH="/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:${zoolanderPkg}/libexec:$PATH"
-      export LD_LIBRARY_PATH="${pkgs.vulkan-loader}/lib:/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       ${pkgs.coreutils}/bin/mkdir -p "$HOME/.local/state"
+      export GBM_BACKENDS_PATH="/run/opengl-driver/lib/gbm"
+      export __GLX_VENDOR_LIBRARY_NAME="nvidia"
       export XCURSOR_PATH="/run/current-system/sw/share/icons"
       export XCURSOR_THEME="breeze_cursors"
       export XCURSOR_SIZE="24"
       export VK_DRIVER_FILES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
       export VK_ICD_FILENAMES="/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json"
       export __EGL_VENDOR_LIBRARY_FILENAMES="/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json"
-      exec ${pkgs.dbus}/bin/dbus-run-session "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
+      ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd --all 2>/dev/null || true
+      exec "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
     '';
   };
-  
+      
   services.displayManager.sessionPackages = [
     zoolanderPkg
   ];
