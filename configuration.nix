@@ -230,12 +230,23 @@ in
     wireplumber.enable = true;
   };
 
+  systemd.user.targets.zoolander-session = {
+    unitConfig = {
+      Description = "Zoolander compositor session";
+      Documentation = [ "man:systemd.special(7)" ];
+      BindsTo = [ "graphical-session.target" ];
+      Wants = [ "graphical-session-pre.target" ];
+      After = [ "graphical-session-pre.target" ];
+    };
+  };
+
   xdg.portal = {
     enable = true;
     wlr.enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    config.zoolander = {
-      default = [ "gtk" "wlr" ];
+    config = {
+      Zoolander.default = [ "gtk" "wlr" ];
+      zoolander.default = [ "gtk" "wlr" ];
     };
   };
 
