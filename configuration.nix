@@ -15,17 +15,11 @@
 
 let
   otrPkg = pkgs.callPackage ./pkgs/otr.nix { };
-  zoolanderPkg = (pkgs.callPackage ./pkgs/zoolander.nix { otr = otrPkg; }).overrideAttrs (old: {
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.patchelf ];
-    postFixup = (old.postFixup or "") + ''
-      OLD_RPATH=$(patchelf --print-rpath "$out/bin/zoolander")
-      patchelf --set-rpath "/run/opengl-driver/lib:${pkgs.vulkan-loader}/lib:$OLD_RPATH" "$out/bin/zoolander"
-    '';
-  });
+  zoolanderPkg = pkgs.callPackage ./pkgs/zoolander.nix { otr = otrPkg; };
   otterGreeter = pkgs.callPackage ./pkgs/otter-greeter.nix {
     otr = otrPkg;
     zoolander = zoolanderPkg;
-   };
+  };
   # Inside `let ... in` at top of configuration.nix:
   otterSessionShell = pkgs.writeShellScript "otter-session-shell" ''
     [ -r /etc/profile ] && . /etc/profile

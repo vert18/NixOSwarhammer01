@@ -35,8 +35,8 @@ zl.set_window_style({
     inactive_border_angle = 0,
     rounding = 20,
     rounding_power = 4,
-    active_opacity = 1,
-    inactive_opacity = 1,
+    active_opacity = 0.98,
+    inactive_opacity = 0.95,
     fullscreen_opacity = 1.0,
     shadow = {
         enabled = false,
@@ -100,7 +100,7 @@ end
 zl.add_layer_blur_rule("^(otter-polkit)$", 0.5)
 
 zl.set_blur({
-    enabled = false,
+    enabled = true,
     size = 2,
     passes = 4,
     noise = 0.02,

@@ -80,13 +80,7 @@ stdenv.mkDerivation rec {
     
     grep -rl "/usr/bin/Xwayland" zoolander/ zooland/ | while read -r f; do
       substituteInPlace "$f" --replace-quiet "/usr/bin/Xwayland" "$out/libexec/Xwayland"
-    done
-
-    grep -rl "DRM_PLANE_TYPE_CURSOR" zooland/ | while read -r f; do
-      substituteInPlace "$f" --replace-quiet \
-        "var cursor_plane = find_plane(host, backend, planes, crtc_index, kms.DRM_PLANE_TYPE_CURSOR, &[0]u32{})" \
-        "var cursor_plane: ?u32 = null"
-    done
+    done   
     
     substituteInPlace zoolander/zoolanderctl \
       --replace-quiet "nc " "${netcat-openbsd}/bin/nc "
@@ -153,7 +147,7 @@ stdenv.mkDerivation rec {
     
     cat > $out/libexec/Xwayland << EOF
 #!/bin/sh
-exec ${xwayland}/bin/Xwayland -shm "\$@"
+exec ${xwayland}/bin/Xwayland "\$@"
 EOF
     chmod +x $out/libexec/Xwayland
     
@@ -167,6 +161,10 @@ DesktopNames=zoolander
 EOF
      
     runHook postInstall
+  '';
+
+  postFixup = ''
+    patchelf --add-needed libvulkan.so.1 --add-rpath "${vulkan-loader}/lib:/run/opengl-driver/lib" "$out/bin/zoolander"
   '';
 
   passthru.providedSessions = [ "zoolander" ];
