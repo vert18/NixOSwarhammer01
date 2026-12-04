@@ -80,11 +80,13 @@ in
     inputs.umbriel.homeModules.default
     inputs.noctalia.homeModules.default
     inputs.nix-index-database.homeModules.nix-index
+    inputs.luciole.homeModules.default
   ];
 
   # 1. Disable strict automatic generation to avoid syntax battles
   programs.umbriel.enable = false;
   programs.noctalia.enable = false;
+  programs.luciole.enable = true;
 
   xdg.portal = {
     enable = true;
@@ -199,6 +201,9 @@ in
     lxqt.lxqt-policykit # Handles administrative visual authentication loops
     pkgs-unstable.oculante
     pkgs.xdg-utils
+    ffmpeg
+    poppler-utils
+    bat
 
     # Communication & General Applications
     firefox # Primary web browser

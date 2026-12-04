@@ -168,10 +168,12 @@ in
       "flakes"
     ];
     extra-substituters = [
-      "https://umbriel.cachix.org" # FIXED: Correct endpoint for your target binary cache
+      "https://umbriel.cachix.org"
+      "https://cachix.org"
     ];
     extra-trusted-public-keys = [
       "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
   };
 
@@ -213,6 +215,8 @@ in
     nssmdns4 = true; # Allows the system to resolve the printer's network name
     openFirewall = true; # Automatically opens network discovery ports in your firewall
   };
+
+  services.gvfs.enable = true;
 
   # Enable sound.
   security.rtkit.enable = true;
