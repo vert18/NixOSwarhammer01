@@ -424,7 +424,6 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   };
 
   # Greeter compositor & daemon configuration
-  # Greeter compositor & daemon configuration
   environment.etc."otter-shell/bg.png".source = ./assets/limine-wallpaper.png;
   environment.etc."xdg/otter-shell/otter-greeter.conf".source = "/etc/otter-shell/otter-greeter.conf";
 

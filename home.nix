@@ -111,7 +111,7 @@ in
 
   # 2. Tell Home Manager to link to normal, writeable files in your config directory
   xdg.configFile = {
-    "umbriel/config.toml".source = ./dotfiles/umbriel/umbriel-config.toml;
+    "umbriel/config.toml".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/dotfiles/umbriel/umbriel-config.toml";
     "umbriel/display-config.toml".source = ./dotfiles/af-pro-display-config.toml;
     "noctalia/config.toml".source = ./dotfiles/noctalia/noctalia-config.toml;
     "yazi/yazi.toml".source = ./dotfiles/yazi/yazi.toml;
@@ -347,7 +347,7 @@ in
 
 # Out-of-store link for the case display config file
 xdg.configFile."af-pro-display/config.toml".source =
-  config.lib.file.mkOutOfStoreSymlink "/home/fearless/nixos-config/dotfiles/umbriel/af-pro-display-config.toml";
+  config.lib.file.mkOutOfStoreSymlink "/home/fearless/nixos-config/dotfiles/af-pro-display-config.toml";
   
   # DEPLOY NEOVIM WITH LOCAL AI AUTO-SUGGESTIONS BINDINGS
   programs.neovim = {
