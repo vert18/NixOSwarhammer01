@@ -93,7 +93,7 @@ hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("foot"))
 --hl.bind(mod ..                 hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"), { release = true })
 hl.bind(mod .. " + Space",     hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mod .. " + B",         hl.dsp.exec_cmd("helium"))
-hl.bind(mod .. " + E",         hl.dsp.exec_cmd("doublecmd"))
+hl.bind(mod .. " + SHIFT +F",  hl.dsp.exec_cmd("luciole"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd("kitty yazi"))
 hl.bind(mod .. " + C",         hl.dsp.exec_cmd("codium"))
 
