@@ -90,7 +90,7 @@ local mod = "SUPER"
 -- Core Apps
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd("env __EGL_VENDOR_LIBRARY_FILENAMES=/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json kitty"))
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("foot"))
-hl.bind(mod,                   hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"), { release = true })
+--hl.bind(mod ..                 hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"), { release = true })
 hl.bind(mod .. " + Space",     hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mod .. " + B",         hl.dsp.exec_cmd("helium"))
 hl.bind(mod .. " + E",         hl.dsp.exec_cmd("doublecmd"))

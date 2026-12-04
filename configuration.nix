@@ -533,18 +533,18 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     mode = "0755";
     text = ''
       #!/bin/sh
-      unset LD_LIBRARY_PATH
+      unset LD_LIBRARY_PATH GBM_BACKEND GBM_BACKENDS_PATH VK_DRIVER_FILES VK_ICD_FILENAMES
       export PATH="/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:${zoolanderPkg}/libexec:$PATH"
       ${pkgs.coreutils}/bin/mkdir -p "$HOME/.local/state"
       export XCURSOR_PATH="/run/current-system/sw/share/icons"
       export XCURSOR_THEME="breeze_cursors"
       export XCURSOR_SIZE="24"
+      export __EGL_VENDOR_LIBRARY_FILENAMES="/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json"
       ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd --all 2>/dev/null || true
-      exec env GBM_BACKEND="nvidia-drm" GBM_BACKENDS_PATH="/run/opengl-driver/lib/gbm" "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
+      exec "${zoolanderPkg}/bin/zoolander" > "$HOME/.local/state/zoolander.log" 2>&1
     '';
   };
-  
-          
+            
   services.displayManager.sessionPackages = [
     zoolanderPkg
   ];
