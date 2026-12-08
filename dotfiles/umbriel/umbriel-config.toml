@@ -22,6 +22,11 @@ match.app_id = "^sseedit\\.exe$"
 default_floating = true
 default_floating_size_px = { width = 800, height = 600 }
 
+[[window_rule]]
+match.title = ".*Rogue Trader.*"
+allow_shortcuts_inhibit = false
+background_render = true
+
 [layout]
 gap = 24                  
 
@@ -46,6 +51,14 @@ vrr = "fullscreen"
 "Mod+Shift+E" = "spawn kitty yazi"
 "Print" = "spawn sh -c 'pkill -9 flameshot; QT_QPA_PLATFORM=wayland flameshot gui'"
 "Mod+P" = "spawn sh -c 'pkill -9 flameshot; QT_QPA_PLATFORM=wayland flameshot gui'"
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+"Mod+I" = "overview-toggle"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+
 
 # HARDWARE CONTROLS: Native Volume and Brightness key bindings
 "XF86AudioRaiseVolume" = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
