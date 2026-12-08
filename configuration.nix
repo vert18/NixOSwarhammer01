@@ -217,7 +217,7 @@ in
   };
 
   services.gvfs.enable = true;
-
+  
   # Enable sound.
   security.rtkit.enable = true;
   services.pipewire = {
@@ -225,12 +225,32 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
+    extraConfig.pipewire."99-quantum" = {
+      "context.properties" = {
+        "default.clock.quantum" = 1024;
+        "default.clock.min-quantum" = 1024;
+      };
+    };
     wireplumber = {
       enable = true;
-      extraConfig."99-disable-suspend" = {
+      extraConfig."99-audio-devices" = {
         "monitor.alsa.rules" = [
           {
-            matches = [ { "node.name" = "~alsa_output.*"; } ];
+            matches = [
+              { "node.name" = "alsa_output.usb-Audioengine_Audioengine_HD3_AE20150021600001-00.analog-stereo"; }
+            ];
+            actions = {
+              update-props = {
+                "session.suspend-timeout-seconds" = 0;
+                "api.alsa.period-size" = 1024;
+                "api.alsa.headroom" = 1024;
+              };
+            };
+          }
+          {
+            matches = [
+              { "node.name" = "alsa_output.usb-Generic_USB_Audio-00.pro-output-1"; }
+            ];
             actions = {
               update-props = {
                 "session.suspend-timeout-seconds" = 0;
@@ -241,7 +261,7 @@ in
       };
     };
   };
-  
+
   systemd.user.targets.zoolander-session = {
     unitConfig = {
       Description = "Zoolander compositor session";
