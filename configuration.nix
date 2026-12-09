@@ -168,7 +168,7 @@ in
       "flakes"
     ];
     extra-substituters = [
-      "https://noctalia.cachix.org"
+      "https://umbriel.cachix.org"
       "https://noctalia.cachix.org"
     ];
     extra-trusted-public-keys = [
