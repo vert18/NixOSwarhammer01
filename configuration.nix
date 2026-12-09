@@ -168,8 +168,8 @@ in
       "flakes"
     ];
     extra-substituters = [
-      "https://umbriel.cachix.org"
-      "https:https://cachix.org"
+      "https://noctalia.cachix.org"
+      "https://noctalia.cachix.org"
     ];
     extra-trusted-public-keys = [
       "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
