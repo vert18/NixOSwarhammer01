@@ -203,8 +203,7 @@ in
     pkgs.xdg-utils
     ffmpeg
     poppler-utils
-    bat
-
+    
     # Communication & General Applications
     firefox # Primary web browser
     #brave # Secondary privacy browser
