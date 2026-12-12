@@ -208,9 +208,17 @@ in
     # Communication & General Applications
     firefox # Primary web browser
     #brave # Secondary privacy browser
-    discord # Messaging platform
+    #discord # Messaging platform
     protonmail-desktop # Dedicated desktop client application
     # vscodium # Your streamlined asynchronous IDE workspace
+
+(pkgs.discord.override {
+  unwrappedDiscord = pkgs.discord.unwrappedDiscord.overrideAttrs (prev: {
+    postInstall = (prev.postInstall or "") + ''
+      ${pkgs.jq}/bin/jq --arg p "$out/opt/Discord/modules" '. + {disableUpdater:true,localModulesRoot:$p}' "$out/opt/Discord/resources/build_info.json" > b.json && mv b.json "$out/opt/Discord/resources/build_info.json"
+    '';
+  });
+})
 
     # Development & Script Compilation Layers
     gjs # Gnome JavaScript platform bindings

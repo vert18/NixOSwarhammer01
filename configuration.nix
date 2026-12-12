@@ -39,6 +39,10 @@ in
   # Allow Unfree packages
   nixpkgs.config.allowUnfree = true;
 
+  nix.extraOptions = ''
+    !include /etc/nix/access-tokens.conf
+  '';
+
   # Use the systemd-boot EFI boot loader.
   #boot.loader.systemd-boot.enable = true;
   #boot.loader.efi.canTouchEfiVariables = true;
