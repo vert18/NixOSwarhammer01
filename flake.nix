@@ -63,9 +63,13 @@
           programs.helium = {
             enable = true;
             # Optional flags (e.g., for Wayland support)
-            flags = [ "--ozone-platform-hint=auto" ];
-          };
-        }
+            # flags = [ "--ozone-platform-hint=auto" ];
+            flags = [ 
+              "--ozone-platform=x11"
+              "--force-device-scale-factor=1.5" 
+              ];
+            };
+          }
         
         ./configuration.nix
         home-manager.nixosModules.home-manager {

@@ -181,7 +181,7 @@ in
     fix-synthesis-prefix
   #  sseedit-x11
   # Terminal & Command-Line Shell Utilities
-    kitty # Your core fast GPU-accelerated terminal
+    #kitty # Your core fast GPU-accelerated terminal
     fzf # Interactive fuzzy finder utility
     eza
     bat # High-contrast syntax highlighting cat clone
@@ -252,6 +252,14 @@ in
       otr = pkgs.callPackage ./pkgs/otr.nix { };
     }) 
   ];
+
+  programs.kitty = {
+    enable = true;
+    font = {
+    name = "Fira Code Nerd Font";
+    size = 13; # Default is 11; try 12.5 or 13 to match Foot at 1.5x scale
+   };
+ };
 
   programs.mpv = {
     enable = true;
