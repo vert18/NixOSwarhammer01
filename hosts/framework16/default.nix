@@ -1,0 +1,134 @@
+{ config, lib, pkgs, inputs, ... }:
+
+{
+  imports = [
+    ./hardware-configuration.nix
+  ];
+
+  nixpkgs.config.allowUnfree = true;
+
+  # Bootloader & Kernel
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # XFS Swapfile & 24h Suspend-Then-Hibernate
+  swapDevices = [
+    { device = "/swapfile"; }
+  ];
+  boot.resumeDevice = "/dev/disk/by-label/nixos";
+  boot.kernelParams = [ "resume_offset=3" ];
+
+  systemd.sleep.settings.Sleep = {
+    HibernateDelaySec = "24h";
+  };
+
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend-then-hibernate";
+    HandleLidSwitchExternalPower = "suspend";
+    HandlePowerKey = "hibernate";
+  };
+
+  # Framework 16 Hybrid Graphics (AMD Radeon 890M + NVIDIA RTX 5070)
+  hardware.nvidia.prime = {
+    amdgpuBusId = "PCI:194:0:0";
+    nvidiaBusId = "PCI:193:0:0";
+  };
+  hardware.nvidia.powerManagement.enable = true;
+
+  # Networking, SSH & Avahi (.local discovery)
+  networking.hostName = "framework16";
+  networking.networkmanager.enable = true;
+
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = true;
+      PermitRootLogin = "no";
+    };
+  };
+
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  settings.publish = {
+    "disable-publishing" = false;
+    "publish-addresses" = true;
+    "publish-workstation" = true;
+   };
+ };
+    
+  # Firmware updates (BIOS, Fingerprint, Keyboard/Numpad) & Power Profiles
+  services.fwupd.enable = true;
+  services.power-profiles-daemon.enable = true;
+
+  # Audio (PipeWire) & Portal
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  };
+
+  # Umbriel + Greetd Login Manager
+  programs.umbriel.enable = true;
+
+  environment.etc."tuigreet-sessions/umbriel.desktop".source =
+    "${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop";
+
+  services.greetd = {
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --sessions /etc/tuigreet-sessions --cmd umbriel";
+        user = "greeter";
+      };
+    };
+  };
+
+  # Cachix & Flakes
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    trusted-users = [ "root" "fearless" ];
+    substituters = [
+      "https://umbriel.cachix.org"
+      "https://noctalia.cachix.org"
+  ];
+  trusted-public-keys = [
+    "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
+    "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+   ];
+ };
+    
+  # User Account
+  users.users.fearless = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" "networkmanager" "video" "input" ];
+  };
+
+  # Core Packages (Umbriel, Noctalia, Luciole, Kitty, CLI tools)
+  environment.systemPackages = with pkgs; [
+    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+    kitty
+    kitty.terminfo
+    git
+    vim
+    eza
+    pciutils
+    usbutils
+    curl
+    wl-clipboard
+    brightnessctl
+    playerctl
+    pavucontrol
+  ];
+
+  system.stateVersion = "26.11";
+}
+

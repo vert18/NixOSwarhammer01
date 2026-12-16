@@ -203,7 +203,8 @@ in
     pkgs.xdg-utils
     ffmpeg
     poppler-utils
-    
+    popsicle
+
     # Communication & General Applications
     firefox # Primary web browser
     #brave # Secondary privacy browser
@@ -553,6 +554,7 @@ xdg.configFile."af-pro-display/config.toml".source =
   programs.bash = {
     enable = true;
     shellAliases = {
+      ssh = "kitten ssh";
       remake = "cd ~/nixos-config && git add -A && sudo nixos-rebuild switch --flake .#warhammer";
       ls = "eza --color=always --icons=always --group-directories-first";
       la = "eza -la --color=always --icons=always --group-directories-first";
