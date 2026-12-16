@@ -136,7 +136,14 @@
     enable = true;
     font = {
       name = "Fira Code Nerd Font";
-      size = 13;
+      size = 15;
+    };
+  };
+
+  programs.foot = {
+    enable = true;
+    settings.main = {
+      font = "Fira Code Nerd Font:size=13.5";
     };
   };
 
@@ -230,7 +237,8 @@
     enable = true;
     shellAliases = {
       ssh = "kitten ssh";
-      remake = "cd ~/nixos-config && git add -A && sudo nixos-rebuild switch --flake .#framework16";
+      remake = "cd ~/nixos-config && git pull --rebase; git add -A && sudo nixos-rebuild switch --flake .#framework16";
+      nixsave = "cd ~/nixos-config && git add -A && git commit -m 'laptop update' && git push";
       ls = "eza --color=always --icons=always --group-directories-first";
       la = "eza -la --color=always --icons=always --group-directories-first";
       lt = "eza --tree --color=always --icons=always --group-directories-first";
