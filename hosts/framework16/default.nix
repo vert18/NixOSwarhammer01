@@ -135,6 +135,7 @@
     playerctl
     pavucontrol
     wlr-randr
+    fastfetch
 
     # gaming stuff
      heroic
