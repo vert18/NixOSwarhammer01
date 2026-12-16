@@ -134,6 +134,7 @@
     brightnessctl
     playerctl
     pavucontrol
+    wlr-randr
 
     # gaming stuff
      heroic
