@@ -39,6 +39,7 @@
   # Dotfiles (Nix-store sourced so they work immediately without cloning repo to laptop yet)
   xdg.configFile = {
     "umbriel/config.toml".source = ../../dotfiles/umbriel/umbriel-config.toml;
+    "umbriel/display-config.toml".source = ../../dotfiles/fw16-display-config.toml;
     "noctalia/config.toml".source = ../../dotfiles/noctalia/noctalia-config.toml;
     "yazi/yazi.toml".source = ../../dotfiles/yazi/yazi.toml;
 
@@ -136,14 +137,7 @@
     enable = true;
     font = {
       name = "Fira Code Nerd Font";
-      size = 15;
-    };
-  };
-
-  programs.foot = {
-    enable = true;
-    settings.main = {
-      font = "Fira Code Nerd Font:size=13.5";
+      size = 13;
     };
   };
 
@@ -236,13 +230,13 @@
   programs.bash = {
     enable = true;
     shellAliases = {
-      ssh = "kitten ssh";
-      remake = "cd ~/nixos-config && git pull --rebase; git add -A && sudo nixos-rebuild switch --flake .#framework16";
-      nixsave = "cd ~/nixos-config && git add -A && git commit -m 'laptop update' && git push";
-      ls = "eza --color=always --icons=always --group-directories-first";
-      la = "eza -la --color=always --icons=always --group-directories-first";
-      lt = "eza --tree --color=always --icons=always --group-directories-first";
-    };
-  };
+    ssh = "kitten ssh";
+    remake = "cd ~/nixos-config && git pull --rebase; git add -A && sudo nixos-rebuild switch --flake .#framework16";
+    nixsave = "cd ~/nixos-config && git add -A && git commit -m 'laptop update' && git push";
+    ls = "eza --color=always --icons=always --group-directories-first";
+    la = "eza -la --color=always --icons=always --group-directories-first";
+    lt = "eza --tree --color=always --icons=always --group-directories-first";
+   };
+ };  
 }
 
