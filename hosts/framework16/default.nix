@@ -111,6 +111,13 @@
     extraGroups = [ "wheel" "networkmanager" "video" "input" ];
   };
 
+  # System-level Steam module (sets up 32-bit drivers, udev rules, gamescope)
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true;
+    gamescopeSession.enable = true;
+  };
+
   # Core Packages (Umbriel, Noctalia, Luciole, Kitty, CLI tools)
   environment.systemPackages = with pkgs; [
     inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -127,6 +134,14 @@
     brightnessctl
     playerctl
     pavucontrol
+
+    # gaming stuff
+     heroic
+     winetricks
+     protonup-qt
+     protontricks
+     mangohud
+     steam-run
   ];
 
   system.stateVersion = "26.11";
