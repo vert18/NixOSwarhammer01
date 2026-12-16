@@ -41,6 +41,16 @@ scale = 1.5
 hdr = "auto"
 vrr = "fullscreen"
 
+[output.eDP-1]
+mode = "2560x1600@165"
+scale = 1.0
+vrr = "fullscreen"
+
+[output.DP-2]
+mode = "2560x1440@144"
+scale = 1.0
+vrr = "fullscreen"
+
 [keybinds]
 "Mod+Return" = "spawn kitty"
 "Mod"   = "spawn noctalia msg panel-toggle launcher"
