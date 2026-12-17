@@ -224,7 +224,15 @@ in
       "publish-workstation" = true;
     };
   };
-  
+
+  services.openssh = {
+    enable = true;
+    settings = {
+    PasswordAuthentication = true;
+    PermitRootLogin = "no";
+   };
+ };
+
   services.gvfs.enable = true;
   
   # Enable sound.
