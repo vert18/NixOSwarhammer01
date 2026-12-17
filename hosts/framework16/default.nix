@@ -1,4 +1,4 @@
-{ config, lib, pkgs, inputs, ... }:
+{ config, lib, pkgs, pkgs-unstable, inputs, ... }:
 
 {
   imports = [
@@ -10,13 +10,24 @@
   # Bootloader & Kernel
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.kernelPackages = pkgs-unstable.linuxPackages_latest;
+
+  # Automatic Nix Store Garbage Collection & Deduplication
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
+  nix.settings.auto-optimise-store = true;
 
   # XFS Swapfile & 24h Suspend-Then-Hibernate
   swapDevices = [
     { device = "/swapfile"; }
   ];
   boot.resumeDevice = "/dev/disk/by-label/nixos";
-  boot.kernelParams = [ "resume_offset=3" ];
+  boot.kernelParams = [ "resume_offset=3" "quiet" ];
+  boot.consoleLogLevel = 3;
 
   systemd.sleep.settings.Sleep = {
     HibernateDelaySec = "24h";
