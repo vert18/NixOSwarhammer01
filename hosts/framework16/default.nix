@@ -72,6 +72,7 @@
   # Firmware updates (BIOS, Fingerprint, Keyboard/Numpad) & Power Profiles
   services.fwupd.enable = true;
   services.power-profiles-daemon.enable = true;
+  services.upower.enable = true;
 
   # Audio (PipeWire) & Portal
   security.rtkit.enable = true;
@@ -147,7 +148,8 @@
     pavucontrol
     wlr-randr
     fastfetch
-
+    upower
+ 
     # gaming stuff
      heroic
      winetricks

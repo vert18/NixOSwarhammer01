@@ -213,13 +213,18 @@ in
     drivers = [ pkgs.hplip ];
   };
 
-  # AUTOMATIC WIRELESS PRINTER DISCOVERY (mDNS / Bonjour routing)
+  # AUTOMATIC WIRELESS PRINTER DISCOVERY & .LOCAL HOSTNAME PUBLISHING
   services.avahi = {
     enable = true;
-    nssmdns4 = true; # Allows the system to resolve the printer's network name
-    openFirewall = true; # Automatically opens network discovery ports in your firewall
+    nssmdns4 = true;
+    openFirewall = true;
+    settings.publish = {
+      "disable-publishing" = false;
+      "publish-addresses" = true;
+      "publish-workstation" = true;
+    };
   };
-
+  
   services.gvfs.enable = true;
   
   # Enable sound.
