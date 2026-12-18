@@ -21,6 +21,9 @@
 
   nix.settings.auto-optimise-store = true;
 
+  # Set your time zone.
+  time.timeZone = "America/Los_Angeles";
+
   # XFS Swapfile & 24h Suspend-Then-Hibernate
   swapDevices = [
     { device = "/swapfile"; }
