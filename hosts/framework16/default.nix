@@ -8,9 +8,37 @@
   nixpkgs.config.allowUnfree = true;
 
   # Bootloader & Kernel
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs-unstable.linuxPackages_latest;
+
+  boot.loader = {
+    efi = {
+      canTouchEfiVariables = true;
+      efiSysMountPoint = "/boot";
+    };
+    timeout = 5;
+
+    limine = {
+      enable = true;
+      maxGenerations = 10;
+      style = {
+        wallpapers = [ ../../assets/limine-wallpaper.png ];
+        wallpaperStyle = "stretched";
+        backdrop = "0b0f17";
+        interface = {
+          resolution = "2560x1600";
+          branding = "Framework 16 NixOS";
+          brandingColor = "6";
+        };
+        graphicalTerminal = {
+          margin = 240;
+          marginGradient = 0;
+          background = "00000000"; # Fully transparent—removes the dark box
+          font.scale = "2x2";
+        };
+      };
+    };
+  };
+
 
   # Automatic Nix Store Garbage Collection & Deduplication
   nix.gc = {
