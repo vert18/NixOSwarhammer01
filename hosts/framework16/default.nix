@@ -27,7 +27,7 @@
         interface = {
           resolution = "2560x1600";
           branding = "Framework 16 NixOS";
-          brandingColor = "6";
+          brandingColor = "14";
         };
         graphicalTerminal = {
           margin = 240;
