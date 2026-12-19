@@ -46,7 +46,17 @@ mode = "2560x1600@165"
 scale = 1.0
 vrr = "fullscreen"
 
+[output.eDP-2]
+mode = "2560x1600@165"
+scale = 1.0
+vrr = "fullscreen"
+
 [output.DP-2]
+mode = "2560x1440@144"
+scale = 1.0
+vrr = "fullscreen"
+
+[output.DP-3]
 mode = "2560x1440@144"
 scale = 1.0
 vrr = "fullscreen"
@@ -68,7 +78,7 @@ vrr = "fullscreen"
 "Mod+2" = "workspace-switch --index 2"
 "Mod+Shift+1" = "window-move-to-workspace --index 1"
 "Mod+Shift+2" = "window-move-to-workspace --index 2"
-"Mod+Shift+M" = "spawn sh -c 'if wlr-randr | grep -A 5 \"^eDP-1\" | grep -q \"Enabled: yes\"; then wlr-randr | grep -q \"^DP-2\" && wlr-randr --output eDP-1 --off; else wlr-randr --output eDP-1 --on --mode 2560x1600@165 --pos 0,0; fi'"
+"Mod+Shift+M" = "spawn sh -c 'EDP=$(wlr-randr | awk \"/^eDP-/{print \\$1; exit}\"); EXT=$(wlr-randr | awk \"/^(DP|HDMI)-/{print \\$1; exit}\"); if wlr-randr | awk -v d=\"$EDP\" \"\\$1==d{f=1} f && /Enabled: yes/{ok=1; exit} /^[^ ]/ && \\$1!=d{f=0} END{exit !ok}\"; then [ -n \"$EXT\" ] && wlr-randr --output \"$EDP\" --off; else wlr-randr --output \"$EDP\" --on --mode 2560x1600@165 --pos 0,0; fi'"
 
 # HARDWARE CONTROLS: Native Volume and Brightness key bindings
 "XF86AudioRaiseVolume" = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
