@@ -32,7 +32,7 @@
         graphicalTerminal = {
           margin = 240;
           marginGradient = 0;
-          background = "00000000"; # Fully transparent—removes the dark box
+          background = "ff000000"; # Fully transparent—removes the dark box
           font.scale = "2x2";
         };
       };
