@@ -9,6 +9,7 @@
 
   # Bootloader & Kernel
   boot.kernelPackages = pkgs-unstable.linuxPackages_latest;
+  boot.initrd.kernelModules = lib.mkForce [ ];
 
   boot.loader = {
     efi = {
@@ -27,7 +28,7 @@
         interface = {
           resolution = "2560x1600";
           branding = "Framework 16 NixOS";
-          brandingColor = "14";
+          brandingColor = "00FFFF";
         };
         graphicalTerminal = {
           margin = 240;
