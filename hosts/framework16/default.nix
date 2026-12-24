@@ -139,14 +139,6 @@
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     trusted-users = [ "root" "fearless" ];
-    substituters = [
-      "https://umbriel.cachix.org"
-      "https://noctalia.cachix.org"
-  ];
-  trusted-public-keys = [
-    "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
-    "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-   ];
  };
     
   # User Account
