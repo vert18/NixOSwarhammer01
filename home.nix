@@ -550,7 +550,7 @@ xdg.configFile."af-pro-display/config.toml".source =
     shellAliases = {
       ssh = "kitten ssh";
       remake = "cd ~/nixos-config && git add -A && sudo nixos-rebuild switch --flake .#warhammer";
-      remake-fw = "cd ~/nixos-config && git add -A && nixos-rebuild switch --flake .#framework16 --target-host fearless@framework16.local --build-host fearless@framework16.local --sudo --ask-sudo-password";
+remake-fw = "cd ~/nixos-config && git add -A && git diff-index --quiet HEAD || (git commit -m 'update' && git push) && nixos-rebuild switch --flake .#framework16 --target-host fearless@framework16.local --build-host fearless@framework16.local --sudo --ask-sudo-password && ssh fearless@framework16.local 'git -C ~/nixos-config pull --rebase'";
       remakeboth = "remake-fw && remake";
       nixsave = "cd ~/nixos-config && git add -A && git commit -m 'update' && git push";
       ls = "eza --color=always --icons=always --group-directories-first";
