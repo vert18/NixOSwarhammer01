@@ -33,7 +33,6 @@ in
   # MERGED IMPORTS BLOCK: Combined hardware scan and Umbriel compositor module
   imports = [
     ./hardware-configuration.nix
-    inputs.umbriel.nixosModules.default
   ];
 
   # Allow Unfree packages
@@ -444,7 +443,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     "C /var/lib/otter-greeter/.config/otter-shell 0750 otter-greeter otter-greeter - ${otterGreeter}/share/otter-greeter/skel/otter-shell"
     "d /var/lib/otter-greeter/sessions 0755 otter-greeter otter-greeter -"
     "C+ /var/lib/otter-greeter/sessions/hyprland.desktop 0644 root root - ${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop"
-    "C+ /var/lib/otter-greeter/sessions/umbriel.desktop 0644 root root - ${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop"   
+    "C+ /var/lib/otter-greeter/sessions/umbriel.desktop 0644 root root - ${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop"   
     "C+ /var/lib/otter-greeter/sessions/zoolander.desktop 0644 root root - ${pkgs.writeText "zoolander.desktop" ''
       [Desktop Entry]
       Name=Zoolander
@@ -573,7 +572,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   environment.etc."tuigreet-sessions/hyprland.desktop".source =
     "${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop";
   environment.etc."tuigreet-sessions/umbriel.desktop".source =
-    "${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop";
+    "${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop";
   environment.etc."tuigreet-sessions/zoolander.desktop".source =
     "${zoolanderPkg}/share/wayland-sessions/zoolander.desktop";
 
@@ -645,8 +644,11 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     # PRINTER UTILITIES & FIRMWARE LAYERS
     hplipWithPlugin # FIXED: Exposes hp-setup and handles network firmware hooks
 
-    # ADD THE NOCTALIA PACKAGE FROM FLAKE INPUTS NATIVELY HERE
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # Cleaner way to get umbriel on both systems
+    pkgs-unstable.umbriel
+
+    # Noctalia
+    pkgs-unstable.noctalia
 
     # THEME ENGINES: Restores missing assets for Dolphin dark mode
     kdePackages.breeze-icons # Missing icon assets used by dark modes

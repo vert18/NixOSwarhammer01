@@ -22,14 +22,7 @@
     helium = {
       url = "github:oxcl/nix-flake-helium-browser";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    umbriel.url = "github:noctalia-dev/umbriel";
-    noctalia.url = "github:noctalia-dev/noctalia";
-
-    luciole = {
-      url = "github:noctalia-dev/luciole/cachix";
-    };
+    };    
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
@@ -42,7 +35,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixos-hardware, disko, helium, umbriel, noctalia, nixpkgs-unstable, home-manager, ... }@inputs:
+  outputs = { self, nixpkgs, nixos-hardware, disko, helium, nixpkgs-unstable, home-manager, ... }@inputs:
     let
       system = "x86_64-linux";
       pkgs-unstable = import nixpkgs-unstable {
@@ -82,7 +75,6 @@
         specialArgs = { inherit inputs pkgs-unstable; };
         modules = [
           nixos-hardware.nixosModules.framework-16-amd-ai-300-series-nvidia
-          inputs.umbriel.nixosModules.default
           ./hosts/framework16/default.nix
           helium.nixosModules.default
            {

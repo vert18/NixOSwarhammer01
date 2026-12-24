@@ -123,7 +123,7 @@
   programs.umbriel.enable = true;
 
   environment.etc."tuigreet-sessions/umbriel.desktop".source =
-    "${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/wayland-sessions/umbriel.desktop";
+    "${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop";
 
   services.greetd = {
     enable = true;
@@ -163,9 +163,10 @@
   };
 
   # Core Packages (Umbriel, Noctalia, Luciole, Kitty, CLI tools)
-  environment.systemPackages = with pkgs; [
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-    inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+  environment.systemPackages = with pkgs; [    
+    pkgs-unstable.umbriel
+    pkgs-unstable.noctalia
+    pkgs-unstable.luciole
     kitty
     kitty.terminfo
     git
@@ -181,7 +182,7 @@
     wlr-randr
     fastfetch
     upower
- 
+    
     # gaming stuff
      heroic
      winetricks

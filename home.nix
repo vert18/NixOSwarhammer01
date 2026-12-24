@@ -76,18 +76,11 @@ in
   home.homeDirectory = "/home/fearless";
   home.stateVersion = "26.05";
 
-  imports = [
-    inputs.umbriel.homeModules.default
-    inputs.noctalia.homeModules.default
-    inputs.nix-index-database.homeModules.nix-index
-    inputs.luciole.homeModules.default
+  imports = [    
+    inputs.nix-index-database.homeModules.nix-index    
   ];
 
-  # 1. Disable strict automatic generation to avoid syntax battles
-  programs.umbriel.enable = false;
-  programs.noctalia.enable = false;
-  programs.luciole.enable = true;
-
+  # 1. Disable strict automatic generation to avoid syntax battles  
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
@@ -189,12 +182,13 @@ in
     fastfetch # Clean modern system specification fetch layout
     wl-clipboard # Native wayland clipboard copy/paste utilities
     libnotify # Wayland background system notification daemon
-    nix-search-tv
+    nix-search-tv    
 
     # File Managers & Desktop Management Tools
     doublecmd # Double Commander file manager (with Kitty/VSCodium integrations)
     yazi # Fast asynchronous terminal file browser
     flameshot # Desktop snapshot/screengrab selection interface
+    pkgs-unstable.luciole
     grim
     slurp
     networkmanagerapplet # Graphical network management utility tray panel

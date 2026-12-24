@@ -12,16 +12,9 @@
   home.homeDirectory = "/home/fearless";
   home.stateVersion = "26.11";
 
-  imports = [
-    inputs.umbriel.homeModules.default
-    inputs.noctalia.homeModules.default
-    inputs.nix-index-database.homeModules.nix-index
-    inputs.luciole.homeModules.default
+  imports = [        
+    inputs.nix-index-database.homeModules.nix-index    
   ];
-
-  programs.umbriel.enable = false;
-  programs.noctalia.enable = false;
-  programs.luciole.enable = true;
 
   xdg.portal = {
     enable = true;
