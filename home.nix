@@ -168,6 +168,14 @@ in
     };
   };
 
+  gtk = {
+    enable = true;
+    iconTheme = {
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
+    };
+  };
+
  # User Workspace Applications Layer
   home.packages = with pkgs; [
     jackify-wrapped
@@ -198,6 +206,7 @@ in
     ffmpeg
     poppler-utils
     popsicle
+    papirus-icon-theme
 
     # Communication & General Applications
     firefox # Primary web browser

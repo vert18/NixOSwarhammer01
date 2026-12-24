@@ -70,7 +70,20 @@
     '';
   };
 
-  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+  # FORCES ALL CORES SYSTEMS AND QT6 PORTALS INTO HARD DARK MODE NATIVELY
+  dconf.settings = {
+    "org/gnome/desktop/interface" = {
+      color-scheme = "prefer-dark";
+    };
+  };
+
+  gtk = {
+    enable = true;
+    iconTheme = {
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
+    };
+  };
 
   home.packages = with pkgs; [
     # Terminal & CLI
@@ -99,6 +112,7 @@
     p7zip
     unrar
     unzip
+    papirus-icon-theme
 
     # Browsers & Communication
     firefox
