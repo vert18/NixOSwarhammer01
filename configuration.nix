@@ -528,6 +528,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
   # Display manager systemd unit
   systemd.services.otter-greeter = {
     description = "Otter Wayland Display Manager";
+    restartIfChanged = false;
     after = [ "systemd-logind.service" "systemd-user-sessions.service" "getty@tty7.service" "systemd-udev-settle.service" "nvidia-persistenced.service" ];
     wants = [ "systemd-udev-settle.service" ];
     conflicts = [ "getty@tty7.service" ];
