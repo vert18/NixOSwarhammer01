@@ -74,10 +74,6 @@ vrr = "fullscreen"
 "Alt+Tab" = "spawn noctalia msg window-switcher hold"
 "Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
 "Mod+I" = "overview-toggle"
-"Mod+1" = "workspace-switch --index 1"
-"Mod+2" = "workspace-switch --index 2"
-"Mod+Shift+1" = "window-move-to-workspace --index 1"
-"Mod+Shift+2" = "window-move-to-workspace --index 2"
 "Mod+Shift+M" = "spawn sh -c 'EDP=$(wlr-randr | awk \"/^eDP-/{print \\$1; exit}\"); EXT=$(wlr-randr | awk \"/^(DP|HDMI)-/{print \\$1; exit}\"); if wlr-randr | awk -v d=\"$EDP\" \"\\$1==d{f=1} f && /Enabled: yes/{ok=1; exit} /^[^ ]/ && \\$1!=d{f=0} END{exit !ok}\"; then [ -n \"$EXT\" ] && wlr-randr --output \"$EDP\" --off; else wlr-randr --output \"$EDP\" --on --mode 2560x1600@165 --pos 0,0; fi'"
 
 # HARDWARE CONTROLS: Native Volume and Brightness key bindings
