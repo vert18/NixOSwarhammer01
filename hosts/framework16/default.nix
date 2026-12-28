@@ -120,7 +120,10 @@
   };
 
   # Umbriel + Greetd Login Manager
-  programs.umbriel.enable = true;
+  programs.umbriel = {
+    enable = true;
+    package = pkgs-unstable.umbriel;
+  };
 
   environment.etc."tuigreet-sessions/umbriel.desktop".source =
     "${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop";
