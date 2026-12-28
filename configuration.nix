@@ -24,11 +24,24 @@ let
   otterSessionShell = pkgs.writeShellScript "otter-session-shell" ''
     [ -r /etc/profile ] && . /etc/profile
     [ -r "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" ] && . "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"
-    export PATH="/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:$PATH"
+    export PATH="/run/wrappers/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH"
     exec /run/current-system/sw/bin/bash "$@"
   '';
+  waylandSessionsDir = pkgs.runCommand "otter-wayland-sessions" { } ''
+    mkdir -p $out
+    cp ${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop $out/hyprland.desktop
+    cp ${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop $out/umbriel.desktop
+    cat > $out/zoolander.desktop << 'EOF'
+[Desktop Entry]
+Name=Zoolander
+Comment=Wayland compositor
+Exec=/etc/otter-shell/start-zoolander
+Type=Application
+EOF
+    chmod 0644 $out/*.desktop
+  '';
 in
-
+  
 {
   # MERGED IMPORTS BLOCK: Combined hardware scan and Umbriel compositor module
   imports = [
@@ -438,18 +451,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     "C /var/lib/otter-greeter/.config/otter-shell 0750 otter-greeter otter-greeter - ${otterGreeter}/share/otter-greeter/skel/otter-shell"
     "d /run/otter-greeter 0755 root root -"
   ];
-  environment.etc."otter-shell/sessions/hyprland.desktop".source =
-    "${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop";
-  environment.etc."otter-shell/sessions/umbriel.desktop".source =
-    "${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop";
-  environment.etc."otter-shell/sessions/zoolander.desktop".text = ''
-    [Desktop Entry]
-    Name=Zoolander
-    Comment=Wayland compositor
-    Exec=/etc/otter-shell/start-zoolander
-    Type=Application
-  '';
-
+    
   # PAM profiles required by otter-greeterd
   security.pam.services = {
     otter-greeter = {
@@ -509,7 +511,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     greeter_pam_service = "otter-greeter-greeter"
     pam_service = "otter-greeter"
     autologin_pam_service = "otter-greeter-autologin"
-    wayland_sessions = "/etc/otter-shell/sessions"
+    wayland_sessions = "${waylandSessionsDir}"
     default_session = "umbriel"
     session_shell = "${otterSessionShell}"    
     session_log = ".local/state/otter-greeter/session.log"
