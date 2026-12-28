@@ -162,7 +162,10 @@ in
   #systemd.defaultUnit = lib.mkForce "multi-user.target";
 
   # Enable the compositor system-wide
-  programs.umbriel.enable = true;
+  programs.umbriel = {
+    enable = true;
+    package = pkgs-unstable.umbriel;
+  };
 
   # Set up Cachix to grab pre-built binaries securely
   nix.settings = {
@@ -429,22 +432,23 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
       bar_islands = false
       opacity = 25
       blur = true
-    ''}"    
+    ''}"       
     "d /var/lib/otter-greeter 0750 otter-greeter otter-greeter -"
     "d /var/lib/otter-greeter/.config 0750 otter-greeter otter-greeter -"
     "C /var/lib/otter-greeter/.config/otter-shell 0750 otter-greeter otter-greeter - ${otterGreeter}/share/otter-greeter/skel/otter-shell"
-    "d /var/lib/otter-greeter/sessions 0755 otter-greeter otter-greeter -"
-    "C+ /var/lib/otter-greeter/sessions/hyprland.desktop 0644 root root - ${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop"
-    "C+ /var/lib/otter-greeter/sessions/umbriel.desktop 0644 root root - ${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop"   
-    "C+ /var/lib/otter-greeter/sessions/zoolander.desktop 0644 root root - ${pkgs.writeText "zoolander.desktop" ''
-      [Desktop Entry]
-      Name=Zoolander
-      Comment=Wayland compositor
-      Exec=/etc/otter-shell/start-zoolander
-      Type=Application
-    ''}"
     "d /run/otter-greeter 0755 root root -"
   ];
+  environment.etc."otter-shell/sessions/hyprland.desktop".source =
+    "${config.programs.hyprland.package}/share/wayland-sessions/hyprland.desktop";
+  environment.etc."otter-shell/sessions/umbriel.desktop".source =
+    "${pkgs-unstable.umbriel}/share/wayland-sessions/umbriel.desktop";
+  environment.etc."otter-shell/sessions/zoolander.desktop".text = ''
+    [Desktop Entry]
+    Name=Zoolander
+    Comment=Wayland compositor
+    Exec=/etc/otter-shell/start-zoolander
+    Type=Application
+  '';
 
   # PAM profiles required by otter-greeterd
   security.pam.services = {
@@ -505,7 +509,7 @@ systemd.user.services.wireplumber.serviceConfig.ExecStartPost = [
     greeter_pam_service = "otter-greeter-greeter"
     pam_service = "otter-greeter"
     autologin_pam_service = "otter-greeter-autologin"
-    wayland_sessions = "/var/lib/otter-greeter/sessions"
+    wayland_sessions = "/etc/otter-shell/sessions"
     default_session = "umbriel"
     session_shell = "${otterSessionShell}"    
     session_log = ".local/state/otter-greeter/session.log"
